@@ -19,14 +19,19 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Install Gradle & generate wrapper if missing
+        run: |
+          if [ ! -f "./gradlew" ]; then
+            sudo apt-get update && sudo apt-get install -y gradle
+            gradle wrapper --no-daemon
+          fi
+          chmod +x gradlew
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: ProductRateList-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: "**/*.apk"
